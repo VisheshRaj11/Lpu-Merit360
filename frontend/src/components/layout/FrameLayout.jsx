@@ -6,7 +6,7 @@ export const FrameLayout = ({ children }) => {
   return (
     <div className="min-h-screen bg-[#F4EFE6] p-1.5 sm:p-4 lg:p-6 flex flex-col justify-between font-sans selection:bg-[#FF5722] selection:text-white">
       {/* Outer Luxury Card Window */}
-      <div className="w-full max-w-[1520px] mx-auto bg-[#FAF6EF] border border-[#E5DEC9] rounded-2xl sm:rounded-[32px] lg:rounded-[36px] shadow-2xl shadow-stone-900/10 overflow-hidden flex flex-col min-h-[calc(100vh-12px)] sm:min-h-[calc(100vh-32px)]">
+      <div className="w-full max-w-[1520px] mx-auto bg-[#FAF6EF] border border-[#E5DEC9] rounded-2xl sm:rounded-[32px] lg:rounded-[36px] shadow-2xl shadow-stone-900/10 flex flex-col min-h-[calc(100vh-12px)] sm:min-h-[calc(100vh-32px)] relative">
         {/* Top Navbar */}
         <Navbar />
 
@@ -22,7 +22,7 @@ export const FrameLayout = ({ children }) => {
         </main>
 
         {/* Bottom Trust & Accreditation Bar (matches reference image footer) */}
-        <footer className="bg-[#FAF6EF] border-t border-[#E5DEC9] py-3.5 sm:py-4 px-4 sm:px-8">
+        <footer className="bg-[#FAF6EF] border-t border-[#E5DEC9] py-3.5 sm:py-4 px-4 sm:px-8 rounded-b-2xl sm:rounded-b-[32px] lg:rounded-b-[36px]">
           <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-3 text-xs text-neutral-600">
             <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 text-center sm:text-left">
               <span className="font-serif font-bold text-xs sm:text-sm text-neutral-900 tracking-tight">LOVELY PROFESSIONAL UNIVERSITY</span>

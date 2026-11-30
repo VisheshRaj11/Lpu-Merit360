@@ -35,7 +35,7 @@ export const Navbar = () => {
   };
 
   return (
-    <header className="w-full bg-[#FAF6EF] border-b border-[#E5DEC9] px-3.5 sm:px-8 py-3 transition-colors relative z-50">
+    <header className="w-full bg-[#FAF6EF]/95 backdrop-blur-md border-b border-[#E5DEC9] px-3.5 sm:px-8 py-3 transition-colors sticky top-0 z-50 shadow-sm rounded-t-2xl sm:rounded-t-[32px] lg:rounded-t-[36px]">
       <div className="max-w-7xl mx-auto flex items-center justify-between">
         {/* Brand / Logo */}
         <Link to="/" className="flex items-center gap-2 group">
