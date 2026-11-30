@@ -80,7 +80,7 @@ export const StudentDashboard = () => {
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
           <Button
             variant="secondary"
             size="sm"
@@ -104,9 +104,9 @@ export const StudentDashboard = () => {
       </div>
 
       {/* Progress Stepper Banner */}
-      <div className="p-4 sm:p-5 rounded-2xl bg-[#14161E] border border-white/10 flex flex-col md:flex-row items-center justify-between gap-4">
+      <div className="p-4 sm:p-5 rounded-2xl bg-[#14161E] border border-white/10 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center font-bold">
+          <div className="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center font-bold shrink-0">
             <FileCheck2 className="w-5 h-5" />
           </div>
           <div>
@@ -119,14 +119,14 @@ export const StudentDashboard = () => {
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
-          <Link to="/student/application">
-            <Button variant="ghost" size="sm" className="text-xs text-neutral-300">
+        <div className="flex flex-wrap items-center gap-2 w-full md:w-auto">
+          <Link to="/student/application" className="w-full sm:w-auto">
+            <Button variant="ghost" size="sm" className="w-full sm:w-auto text-xs text-neutral-300">
               Edit Application Details
             </Button>
           </Link>
-          <Link to="/student/simulator">
-            <Button variant="secondary" size="sm" icon={Sliders} className="text-xs">
+          <Link to="/student/simulator" className="w-full sm:w-auto">
+            <Button variant="secondary" size="sm" icon={Sliders} className="w-full sm:w-auto text-xs">
               Test Simulator
             </Button>
           </Link>

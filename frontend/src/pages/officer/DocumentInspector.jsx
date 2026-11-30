@@ -189,8 +189,8 @@ export const DocumentInspector = () => {
               )}
 
               {/* Side-by-side Field Comparison Table */}
-              <div className="border border-white/10 rounded-xl overflow-hidden text-xs">
-                <table className="w-full text-left">
+              <div className="border border-white/10 rounded-xl overflow-x-auto text-xs">
+                <table className="w-full text-left min-w-[320px]">
                   <thead className="bg-white/5 border-b border-white/10 text-neutral-400 uppercase text-[10px]">
                     <tr>
                       <th className="py-2 px-3">Field</th>
@@ -256,7 +256,7 @@ export const DocumentInspector = () => {
                   className="w-full bg-[#181A22] border border-white/10 rounded-xl p-3 text-xs text-neutral-100 focus:outline-none focus:border-[#FF5722]"
                 />
 
-                <div className="grid grid-cols-2 gap-3 pt-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
                   <Button
                     type="button"
                     variant="danger"
@@ -264,7 +264,7 @@ export const DocumentInspector = () => {
                     loading={submitting}
                     onClick={() => handleDecision('REJECT')}
                     icon={XCircle}
-                    className="text-xs"
+                    className="text-xs justify-center"
                   >
                     Reject with Remarks
                   </Button>
@@ -276,7 +276,7 @@ export const DocumentInspector = () => {
                     loading={submitting}
                     onClick={() => handleDecision('APPROVE')}
                     icon={CheckCircle2}
-                    className="text-xs"
+                    className="text-xs justify-center"
                   >
                     Approve Document
                   </Button>

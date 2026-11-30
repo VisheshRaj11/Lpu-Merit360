@@ -295,11 +295,12 @@ export const ApplicationForm = () => {
           </div>
         </Card>
 
-        <div className="flex items-center justify-end gap-3 pt-2">
+        <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-3 pt-2">
           <Button
             type="button"
             variant="ghost"
             onClick={() => navigate('/student/dashboard')}
+            className="w-full sm:w-auto"
           >
             Cancel
           </Button>
@@ -308,6 +309,7 @@ export const ApplicationForm = () => {
             variant="primary"
             loading={saving}
             icon={Save}
+            className="w-full sm:w-auto"
           >
             Save & Recalculate Scholarship
           </Button>
