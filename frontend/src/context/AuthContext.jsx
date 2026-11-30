@@ -3,7 +3,34 @@ import axios from 'axios';
 
 const AuthContext = createContext(null);
 
-export const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000/api/v1';
+// Smart automatic backend URL resolution (zero environment variables required)
+const resolveApiBaseUrl = () => {
+  // 1. Explicit env var (if provided at build time)
+  if (import.meta.env.VITE_API_URL) {
+    return import.meta.env.VITE_API_URL.replace(/\/+$/, '');
+  }
+
+  // 2. Local development fallback (localhost or 127.0.0.1)
+  if (
+    typeof window !== 'undefined' &&
+    (window.location.hostname === 'localhost' ||
+     window.location.hostname === '127.0.0.1' ||
+     window.location.hostname.endsWith('.local'))
+  ) {
+    return 'http://127.0.0.1:8000/api/v1';
+  }
+
+  // 3. User runtime override stored in browser (optional)
+  if (typeof window !== 'undefined') {
+    const custom = localStorage.getItem('merit360_api_url');
+    if (custom) return custom.replace(/\/+$/, '');
+  }
+
+  // 4. Production cloud backend on Render (default)
+  return 'https://lpu-merit360-backend.onrender.com/api/v1';
+};
+
+export const API_BASE_URL = resolveApiBaseUrl();
 
 // Setup axios instance
 export const api = axios.create({
