@@ -337,17 +337,16 @@ def run_document_verification_pipeline(document_id):
     user_profile = StudentProfileDocument.objects(user_id=doc.user_id).first()
     user_record = doc.user_id
 
-    app_data = {
-        'candidate_name': user_app.user_id if user_app else 'Aarav Sharma',
-        'dob': user_profile.dob if user_profile else '2005-06-15',
-        'submitted_marks': user_app.class_12_percentage if user_app else 91.5,
-    }
-
     # Fetch user's registered name
     from database.models import UserDocument
     u = UserDocument.objects(id=doc.user_id).first()
-    if u:
-        app_data['candidate_name'] = u.full_name
+    candidate_name = u.full_name if u else ''
+
+    app_data = {
+        'candidate_name': candidate_name,
+        'dob': user_profile.dob if user_profile else '',
+        'submitted_marks': user_app.class_12_percentage if user_app else 0.0,
+    }
 
     initial_state: VerificationState = {
         'document_id': str(doc.id),

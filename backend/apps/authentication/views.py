@@ -78,13 +78,13 @@ class RegisterView(APIView):
         if role == 'STUDENT':
             profile = StudentProfileDocument(
                 user_id=str(user.id),
-                dob='2005-06-15',
+                dob='',
                 gender='MALE',
-                aadhaar_masked='•••• •••• 9842',
+                aadhaar_masked='•••• •••• ••••',
                 category='GENERAL',
-                family_income=550000.0,
-                state='Punjab',
-                city='Jalandhar',
+                family_income=0.0,
+                state='',
+                city='',
                 consent_given=True,
             )
             profile.save()
@@ -95,14 +95,14 @@ class RegisterView(APIView):
                 application_number=app_num,
                 program='B.Tech Computer Science and Engineering',
                 entrance_exam_name='LPUNEST',
-                entrance_score=85.0,
-                entrance_rank=1150,
-                class_10_percentage=89.0,
-                class_12_percentage=91.5,
+                entrance_score=0.0,
+                entrance_rank=0,
+                class_10_percentage=0.0,
+                class_12_percentage=0.0,
                 sports_tier='NONE',
                 defense_category=False,
                 orphan_or_single_girl=False,
-                status='SUBMITTED',
+                status='DRAFT',
             )
             application.save()
 

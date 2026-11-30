@@ -70,7 +70,7 @@ export const StudentDashboard = () => {
           <div className="flex items-center gap-2 mb-1">
             <span className="text-xs font-semibold text-[#FF5722] tracking-wider uppercase">Applicant Workspace</span>
             <span className="text-neutral-500">·</span>
-            <span className="text-xs text-neutral-400">Application #{application?.application_number || 'LPU-2026-9041'}</span>
+            <span className="text-xs text-neutral-400">Application #{application?.application_number || 'Pending Submission'}</span>
           </div>
           <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-neutral-100">
             Welcome, {user?.full_name}
@@ -152,7 +152,7 @@ export const StudentDashboard = () => {
           <span className="text-xs font-semibold text-neutral-400 uppercase">Eligible Scholarship</span>
           <div className="flex items-baseline gap-2">
             <span className="text-3xl font-bold text-[#FF5722]">
-              {scholarship?.final_percentage || 45}%
+              {scholarship?.final_percentage ?? 0}%
             </span>
             <span className="text-xs text-neutral-400">Tuition Waiver</span>
           </div>
@@ -165,11 +165,13 @@ export const StudentDashboard = () => {
           <span className="text-xs font-semibold text-neutral-400 uppercase">LPUNEST / Entrance</span>
           <div className="flex items-baseline gap-2">
             <span className="text-3xl font-bold text-neutral-100">
-              {application?.entrance_score || 88}
+              {application?.entrance_score ?? 0}
             </span>
-            <span className="text-xs text-neutral-400">/ 100 (Percentile 94.2)</span>
+            <span className="text-xs text-neutral-400">/ 100 Marks</span>
           </div>
-          <span className="text-xs text-neutral-400 mt-1">Qualifies for Slab-1 Base Waiver</span>
+          <span className="text-xs text-neutral-400 mt-1">
+            {application?.entrance_score > 0 ? 'Verified on Application' : 'Score Pending Entry'}
+          </span>
         </Card>
 
         <Card className="flex flex-col gap-2">
@@ -307,27 +309,25 @@ export const StudentDashboard = () => {
             <div className="flex flex-col items-center py-3 text-center">
               <span className="text-xs text-neutral-400 uppercase font-medium">Approved Waiver</span>
               <span className="font-serif text-5xl font-bold text-[#FF5722] mt-1">
-                {scholarship?.final_percentage || 45}%
+                {scholarship?.final_percentage ?? 0}%
               </span>
               <span className="text-xs text-neutral-300 mt-1">Applicable across 8 semesters</span>
             </div>
 
             <div className="space-y-2 pt-2 border-t border-white/10 text-xs">
-              <div className="flex justify-between text-neutral-300">
-                <span>Entrance Exam (LPUNEST)</span>
-                <span className="font-semibold text-emerald-400">+30%</span>
-              </div>
-              <div className="flex justify-between text-neutral-300">
-                <span>12th Class Board Merit</span>
-                <span className="font-semibold text-emerald-400">+10%</span>
-              </div>
-              <div className="flex justify-between text-neutral-300">
-                <span>Sports / Extracurricular</span>
-                <span className="font-semibold text-emerald-400">+5%</span>
-              </div>
+              {scholarship?.calculated_breakdown && scholarship.calculated_breakdown.length > 0 ? (
+                scholarship.calculated_breakdown.map((item, idx) => (
+                  <div key={idx} className="flex justify-between text-neutral-300">
+                    <span className="truncate pr-2">{item.factor}</span>
+                    <span className="font-semibold text-emerald-400 shrink-0">+{item.contribution}%</span>
+                  </div>
+                ))
+              ) : (
+                <p className="text-neutral-400 text-center py-1">Complete application to see calculated breakdown.</p>
+              )}
               <div className="flex justify-between pt-2 border-t border-white/10 text-neutral-100 font-bold">
                 <span>Total Calculated Waiver</span>
-                <span className="text-[#FF5722]">45%</span>
+                <span className="text-[#FF5722]">{scholarship?.final_percentage ?? 0}%</span>
               </div>
             </div>
 

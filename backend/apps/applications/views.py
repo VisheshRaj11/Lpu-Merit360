@@ -19,14 +19,14 @@ class MyApplicationView(APIView):
                 application_number=app_num,
                 program='B.Tech Computer Science and Engineering',
                 entrance_exam_name='LPUNEST',
-                entrance_score=85.0,
-                entrance_rank=1250,
-                class_10_percentage=89.0,
-                class_12_percentage=91.5,
+                entrance_score=0.0,
+                entrance_rank=0,
+                class_10_percentage=0.0,
+                class_12_percentage=0.0,
                 sports_tier='NONE',
                 defense_category=False,
                 orphan_or_single_girl=False,
-                status='SUBMITTED',
+                status='DRAFT',
             )
             app.save()
 

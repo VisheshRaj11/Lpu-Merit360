@@ -129,7 +129,17 @@ class DocumentDetailView(APIView):
         if request.user.role == 'STUDENT' and doc.user_id != request.user.id:
             return Response({'detail': 'Access denied.'}, status=status.HTTP_403_FORBIDDEN)
 
-        return Response(doc.to_dict())
+        from database.models import UserDocument, ApplicationDocument, StudentProfileDocument
+        data = doc.to_dict()
+        user = UserDocument.objects(id=doc.user_id).first()
+        app = ApplicationDocument.objects(user_id=doc.user_id).first()
+        profile = StudentProfileDocument.objects(user_id=doc.user_id).first()
+
+        data['applicant_name'] = user.full_name if user else 'Applicant'
+        data['applicant_email'] = user.email if user else ''
+        data['applicant_dob'] = profile.dob if profile and profile.dob else 'Not provided'
+        data['applicant_marks'] = f"{app.class_12_percentage}%" if app and app.class_12_percentage else 'Pending Entry'
+        return Response(data)
 
 class DocumentStatusPollingView(APIView):
     """Ultra-fast lightweight polling endpoint for real-time status updates"""

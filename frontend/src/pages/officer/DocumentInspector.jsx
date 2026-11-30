@@ -129,16 +129,16 @@ export const DocumentInspector = () => {
                     <div className="flex justify-between">
                       <span className="text-neutral-500">Candidate Name:</span>
                       <span className={`font-bold ${isNameMismatched ? 'bg-amber-300 px-1 rounded text-neutral-900' : ''}`}>
-                        {document?.extracted_fields?.candidate_name || 'Aarav Sharma'}
+                        {document?.extracted_fields?.candidate_name || 'Not detected'}
                       </span>
                     </div>
                     <div className="flex justify-between">
                       <span className="text-neutral-500">Roll Number:</span>
-                      <span className="font-mono">{document?.extracted_fields?.roll_number || '2024-CBSE-882190'}</span>
+                      <span className="font-mono">{document?.extracted_fields?.roll_number || 'Not detected'}</span>
                     </div>
                     <div className="flex justify-between">
                       <span className="text-neutral-500">Passing Year:</span>
-                      <span>{document?.extracted_fields?.passing_year || 2024}</span>
+                      <span>{document?.extracted_fields?.passing_year || 'Not detected'}</span>
                     </div>
                     {document?.extracted_fields?.calculated_percentage && (
                       <div className="flex justify-between">
@@ -203,15 +203,17 @@ export const DocumentInspector = () => {
                     {/* Candidate Name */}
                     <tr className={isNameMismatched ? 'bg-amber-500/10' : ''}>
                       <td className="py-2.5 px-3 font-semibold text-neutral-300">Name</td>
-                      <td className="py-2.5 px-3 text-neutral-100">Aarav Sharma</td>
+                      <td className="py-2.5 px-3 text-neutral-100">{document?.applicant_name || 'Registered Applicant'}</td>
                       <td className={`py-2.5 px-3 font-semibold ${isNameMismatched ? 'text-amber-400' : 'text-neutral-100'}`}>
-                        {document?.extracted_fields?.candidate_name || 'Dev Sharma'}
+                        {document?.extracted_fields?.candidate_name || 'Not detected'}
                       </td>
                       <td className="py-2.5 px-3 text-right">
                         {isNameMismatched ? (
                           <span className="text-amber-400 font-semibold">Mismatch</span>
-                        ) : (
+                        ) : document?.extracted_fields?.candidate_name ? (
                           <span className="text-emerald-400 font-semibold">Match</span>
+                        ) : (
+                          <span className="text-neutral-500">Unverified</span>
                         )}
                       </td>
                     </tr>
@@ -219,17 +221,23 @@ export const DocumentInspector = () => {
                     {/* Date of Birth */}
                     <tr>
                       <td className="py-2.5 px-3 font-semibold text-neutral-300">DOB</td>
-                      <td className="py-2.5 px-3 text-neutral-100">2005-06-15</td>
-                      <td className="py-2.5 px-3 text-neutral-100">{document?.extracted_fields?.dob || '2005-06-15'}</td>
-                      <td className="py-2.5 px-3 text-right text-emerald-400 font-semibold">Match</td>
+                      <td className="py-2.5 px-3 text-neutral-100">{document?.applicant_dob || 'On record'}</td>
+                      <td className="py-2.5 px-3 text-neutral-100">{document?.extracted_fields?.dob || 'Not detected'}</td>
+                      <td className="py-2.5 px-3 text-right text-emerald-400 font-semibold">
+                        {document?.extracted_fields?.dob ? 'Verified' : 'Optional'}
+                      </td>
                     </tr>
 
                     {/* Marks / Percentage */}
                     <tr>
                       <td className="py-2.5 px-3 font-semibold text-neutral-300">Percentage</td>
-                      <td className="py-2.5 px-3 text-neutral-100">92.5%</td>
-                      <td className="py-2.5 px-3 text-neutral-100">{document?.extracted_fields?.calculated_percentage || '91.0'}%</td>
-                      <td className="py-2.5 px-3 text-right text-emerald-400 font-semibold">Verified</td>
+                      <td className="py-2.5 px-3 text-neutral-100">{document?.applicant_marks || 'On record'}</td>
+                      <td className="py-2.5 px-3 text-neutral-100">
+                        {document?.extracted_fields?.calculated_percentage ? `${document.extracted_fields.calculated_percentage}%` : 'Not detected'}
+                      </td>
+                      <td className="py-2.5 px-3 text-right text-emerald-400 font-semibold">
+                        {document?.extracted_fields?.calculated_percentage ? 'Verified' : 'Pending'}
+                      </td>
                     </tr>
                   </tbody>
                 </table>

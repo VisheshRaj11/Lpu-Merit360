@@ -24,20 +24,20 @@ export const ApplicationForm = () => {
   const [formData, setFormData] = useState({
     program: 'B.Tech Computer Science and Engineering',
     entrance_exam_name: 'LPUNEST',
-    entrance_score: 88.0,
-    entrance_rank: 1120,
-    class_10_percentage: 91.0,
-    class_12_percentage: 92.5,
-    sports_tier: 'STATE',
+    entrance_score: '',
+    entrance_rank: '',
+    class_10_percentage: '',
+    class_12_percentage: '',
+    sports_tier: 'NONE',
     defense_category: false,
     orphan_or_single_girl: false,
     // Profile fields
-    dob: '2005-06-15',
+    dob: '',
     gender: 'MALE',
-    category: 'OBC',
-    family_income: 450000.0,
-    state: 'Punjab',
-    city: 'Jalandhar',
+    category: 'GENERAL',
+    family_income: '',
+    state: '',
+    city: '',
   });
 
   useEffect(() => {
