@@ -1,0 +1,11 @@
+.git
+.gitignore
+.env
+venv
+frontend
+node_modules
+backend/uploads
+backend/db.sqlite3
+**/__pycache__
+**/*.pyc
+*.log

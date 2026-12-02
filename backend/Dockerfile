@@ -4,7 +4,7 @@ FROM python:3.11-slim
 ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1
 
-# Install system packages required for OpenCV and Tesseract OCR (with English, Hindi, Punjabi)
+# Install system packages required for OpenCV and Tesseract OCR (English, Hindi, Punjabi)
 RUN apt-get update && apt-get install -y --no-install-recommends \
     tesseract-ocr \
     tesseract-ocr-eng \
@@ -17,20 +17,18 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 WORKDIR /app
 
-# Install Python requirements
-COPY backend/requirements.txt /app/requirements.txt
-RUN pip install --no-cache-dir -r requirements.txt
+# Copy build context cleanly regardless of whether Render Root Directory is '.' or 'backend'
+COPY . /tmp/src
+RUN if [ -d /tmp/src/backend ]; then cp -r /tmp/src/backend/. /app/; else cp -r /tmp/src/. /app/; fi && rm -rf /tmp/src
 
-# Copy entire backend source
-COPY backend /app/backend
+# Install Python dependencies
+RUN pip install --no-cache-dir -r /app/requirements.txt
 
-WORKDIR /app/backend
-
-# Collect static files for whitenoise
+# Collect static files for WhiteNoise
 RUN python manage.py collectstatic --noinput || true
 
 ENV PORT=8000
 EXPOSE 8000
 
-# Run seed script and start gunicorn production server
-CMD ["sh", "-c", "python seed_data.py && gunicorn core.wsgi:application --bind 0.0.0.0:${PORT:-8000} --workers 2 --threads 4 --timeout 120"]
+# Start gunicorn immediately and bind Render's $PORT
+CMD ["sh", "-c", "gunicorn core.wsgi:application --bind 0.0.0.0:${PORT:-8000} --workers 2 --threads 4 --timeout 120"]
