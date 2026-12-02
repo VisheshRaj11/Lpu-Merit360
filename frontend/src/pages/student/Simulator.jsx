@@ -12,6 +12,7 @@ import {
 import { Button } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
 import { Badge } from '../../components/ui/Badge';
+import { Spinner } from '../../components/ui/Spinner';
 
 export const Simulator = () => {
   const [inputs, setInputs] = useState({
@@ -52,7 +53,7 @@ export const Simulator = () => {
     <div className="max-w-5xl mx-auto py-4 flex flex-col gap-8">
       <div>
         <span className="text-xs font-semibold text-[#FF5722] tracking-wider uppercase">What-If Scenario Sandbox</span>
-        <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-neutral-100 mt-1">
+        <h1 className="font-sans text-2xl sm:text-4xl font-bold tracking-tight text-neutral-100 mt-1">
           Interactive Scholarship Simulator
         </h1>
         <p className="text-xs text-neutral-400 mt-1">
@@ -180,12 +181,16 @@ export const Simulator = () => {
           <Card className="flex flex-col gap-4 border-[#FF5722]/40 shadow-glow-coral">
             <div className="flex items-center justify-between border-b border-white/10 pb-3">
               <span className="text-xs font-semibold uppercase text-neutral-300">Simulated Outcome</span>
-              <Badge variant="verified">Deterministic Rules</Badge>
+              {loading ? (
+                <Spinner size="xs" label="Calculating..." />
+              ) : (
+                <Badge variant="verified">Deterministic Rules</Badge>
+              )}
             </div>
 
             <div className="flex flex-col items-center py-4 text-center">
               <span className="text-xs text-neutral-400 uppercase font-medium">Calculated Scholarship</span>
-              <span className="font-serif text-6xl font-bold text-[#FF5722] mt-1">
+              <span className="font-sans text-5xl sm:text-6xl font-bold text-[#FF5722] mt-1">
                 {result?.final_percentage || 0}%
               </span>
               <span className="text-xs text-neutral-300 mt-1">Tuition Fee Exemption</span>
@@ -199,7 +204,7 @@ export const Simulator = () => {
             )}
 
             {/* Contributing factors breakdown list */}
-            <div className="space-y-2 pt-2 border-t border-white/10 text-xs">
+            <div className="space-y-2 pt-2 border-t border-white/10 text-xs max-h-[220px] section-scroll pr-1">
               <span className="font-semibold text-neutral-300 block mb-1">Simulated Contributing Rules:</span>
               {result?.calculated_breakdown?.map((item, idx) => (
                 <div key={idx} className="flex justify-between text-neutral-300 py-0.5">

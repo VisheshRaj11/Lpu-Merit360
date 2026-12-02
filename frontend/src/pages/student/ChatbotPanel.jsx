@@ -108,7 +108,7 @@ export const ChatbotPanel = () => {
   };
 
   return (
-    <div className="max-w-4xl mx-auto py-2 sm:py-4 flex flex-col h-[calc(100vh-140px)] min-h-[540px] sm:min-h-[640px]">
+    <div className="max-w-4xl mx-auto py-1 sm:py-2 flex flex-col h-[calc(100vh-215px)] min-h-[460px] sm:min-h-[540px]">
       {/* Top Header Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 mb-3 border-b border-white/10 shrink-0">
         <div>
@@ -121,7 +121,7 @@ export const ChatbotPanel = () => {
               <ShieldCheck className="w-3 h-3 mr-1 inline" /> Strict Citations Only
             </Badge>
           </div>
-          <h1 className="font-serif text-xl sm:text-2xl font-semibold text-neutral-100 mt-0.5">
+          <h1 className="font-sans text-xl sm:text-2xl font-bold tracking-tight text-neutral-100 mt-0.5">
             Admission & Scholarship AI
           </h1>
         </div>

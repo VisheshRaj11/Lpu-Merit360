@@ -13,6 +13,7 @@ import {
 import { Button } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
 import { Badge } from '../../components/ui/Badge';
+import { LoadingPanel } from '../../components/ui/Spinner';
 
 export const AuditLogViewer = () => {
   const toast = useToast();
@@ -49,7 +50,7 @@ export const AuditLogViewer = () => {
             <span className="text-neutral-500">·</span>
             <Badge variant="verified" size="sm">Immutable Ledger</Badge>
           </div>
-          <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-neutral-100 mt-1">
+          <h1 className="font-sans text-2xl sm:text-4xl font-bold tracking-tight text-neutral-100 mt-1">
             System Decision & Activity Audit Trail
           </h1>
           <p className="text-xs text-neutral-400 mt-1">
@@ -81,10 +82,16 @@ export const AuditLogViewer = () => {
       </div>
 
       {/* Audit Log Table */}
+      {loading ? (
+        <LoadingPanel
+          title="Loading Immutable Audit Trail..."
+          subtitle="Querying verification, officer, and rule engine events."
+        />
+      ) : (
       <Card className="flex flex-col gap-4 p-0 overflow-hidden">
-        <div className="overflow-x-auto">
+        <div className="overflow-auto max-h-[520px] section-scroll">
           <table className="w-full text-left text-xs">
-            <thead className="bg-white/5 border-b border-white/10 text-neutral-400 uppercase text-[10px]">
+            <thead className="bg-[#14161E] border-b border-white/10 text-neutral-400 uppercase text-[10px] sticky top-0 z-10">
               <tr>
                 <th className="py-3 px-4">Timestamp</th>
                 <th className="py-3 px-4">Actor</th>
@@ -134,6 +141,7 @@ export const AuditLogViewer = () => {
           </table>
         </div>
       </Card>
+      )}
     </div>
   );
 };

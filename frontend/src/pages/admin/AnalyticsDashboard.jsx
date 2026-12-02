@@ -15,7 +15,7 @@ import {
 import { Button } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
 import { Badge } from '../../components/ui/Badge';
-import { Skeleton } from '../../components/ui/Skeleton';
+import { LoadingPanel } from '../../components/ui/Spinner';
 
 export const AnalyticsDashboard = () => {
   const toast = useToast();
@@ -49,7 +49,7 @@ export const AnalyticsDashboard = () => {
             <span className="text-neutral-500">·</span>
             <Badge variant="ai" size="sm">Admin Portal</Badge>
           </div>
-          <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-neutral-100 mt-1">
+          <h1 className="font-sans text-2xl sm:text-4xl font-bold tracking-tight text-neutral-100 mt-1">
             Verification & Scholarship Overview
           </h1>
           <p className="text-xs text-neutral-400 mt-1">
@@ -63,12 +63,10 @@ export const AnalyticsDashboard = () => {
       </div>
 
       {loading ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <Skeleton className="h-28 rounded-2xl" />
-          <Skeleton className="h-28 rounded-2xl" />
-          <Skeleton className="h-28 rounded-2xl" />
-          <Skeleton className="h-28 rounded-2xl" />
-        </div>
+        <LoadingPanel
+          title="Loading University Analytics..."
+          subtitle="Aggregating verification throughput, rejection reasons, and scholarship bands."
+        />
       ) : (
         <>
           {/* Key Metrics Row */}
@@ -131,7 +129,7 @@ export const AnalyticsDashboard = () => {
                   <AlertTriangle className="w-4 h-4 text-rose-400" />
                 </div>
 
-                <div className="space-y-3">
+                <div className="space-y-3 max-h-[280px] section-scroll pr-1">
                   {data?.top_rejections?.map((item, idx) => (
                     <div key={idx} className="flex items-center justify-between text-xs p-2.5 rounded-xl bg-white/5 border border-white/5">
                       <span className="text-neutral-200 font-medium">{item.reason}</span>
@@ -155,7 +153,7 @@ export const AnalyticsDashboard = () => {
                   <Award className="w-4 h-4 text-[#FF5722]" />
                 </div>
 
-                <div className="space-y-3">
+                <div className="space-y-3 max-h-[280px] section-scroll pr-1">
                   {data?.scholarship_distribution?.map((item, idx) => (
                     <div key={idx} className="flex flex-col gap-1 text-xs">
                       <div className="flex justify-between font-medium text-neutral-300">

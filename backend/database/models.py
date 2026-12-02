@@ -326,6 +326,7 @@ class PolicyChunk(EmbeddedDocument):
     text = StringField(required=True)
     section = StringField(default='')
     page = IntField(default=1)
+    embedding = ListField(FloatField(), default=list)
 
 class PolicyDocumentRecord(Document):
     meta = {
@@ -346,6 +347,8 @@ class PolicyDocumentRecord(Document):
             'category': self.category,
             'version': self.version,
             'chunks_count': len(self.chunks),
+            'has_embeddings': any(bool(c.embedding) for c in self.chunks),
+            'content_preview': (self.content_raw[:240] + '...') if len(self.content_raw or '') > 240 else (self.content_raw or ''),
             'uploaded_at': self.uploaded_at.isoformat() if self.uploaded_at else None,
         }
 

@@ -18,7 +18,7 @@ import {
 import { Button } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
 import { Badge } from '../../components/ui/Badge';
-import { Skeleton } from '../../components/ui/Skeleton';
+import { LoadingPanel } from '../../components/ui/Spinner';
 
 export const ScholarshipResult = () => {
   const toast = useToast();
@@ -53,7 +53,7 @@ export const ScholarshipResult = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-white/10">
         <div>
           <span className="text-xs font-semibold text-[#FF5722] tracking-wider uppercase">Scholarship Intelligence</span>
-          <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-neutral-100 mt-1">
+          <h1 className="font-sans text-2xl sm:text-4xl font-bold tracking-tight text-neutral-100 mt-1">
             Your Merit Scholarship Award
           </h1>
           <p className="text-xs text-neutral-400 mt-1">
@@ -74,10 +74,10 @@ export const ScholarshipResult = () => {
       </div>
 
       {loading ? (
-        <div className="space-y-4">
-          <Skeleton className="h-44 w-full rounded-2xl" />
-          <Skeleton className="h-64 w-full rounded-2xl" />
-        </div>
+        <LoadingPanel
+          title="Calculating Merit Scholarship Breakdown..."
+          subtitle="Evaluating deterministic rules engine slabs and semester roadmap."
+        />
       ) : (
         <>
           {/* Main Award Banner Card */}
@@ -97,7 +97,7 @@ export const ScholarshipResult = () => {
 
             <div className="flex flex-col items-center justify-center p-6 bg-[#0D0E12]/80 backdrop-blur-md rounded-2xl border border-white/10 shrink-0 min-w-[220px] text-center z-10">
               <span className="text-xs font-semibold text-neutral-400 uppercase tracking-wider">Approved Waiver</span>
-              <span className="font-serif text-6xl font-bold text-[#FF5722] mt-1">
+              <span className="font-sans text-5xl sm:text-6xl font-bold text-[#FF5722] mt-1">
                 {scholarship?.final_percentage}%
               </span>
               <span className="text-[11px] text-neutral-400 mt-1">Across 8 Program Semesters</span>
@@ -138,9 +138,9 @@ export const ScholarshipResult = () => {
               <span className="text-xs font-mono text-neutral-400">Rule Engine v{scholarship?.rules_version}</span>
             </div>
 
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto max-h-[300px] section-scroll">
               <table className="w-full text-left text-xs">
-                <thead>
+                <thead className="sticky top-0 bg-[#121419] z-10">
                   <tr className="border-b border-white/10 text-neutral-400 uppercase tracking-wider">
                     <th className="py-2.5 px-3">Evaluation Factor</th>
                     <th className="py-2.5 px-3">Student Input</th>
@@ -179,7 +179,7 @@ export const ScholarshipResult = () => {
                 <Badge variant="verified">Min CGPA {roadmap.retention_cgpa}</Badge>
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 max-h-[300px] section-scroll pr-1">
                 {roadmap.semesters?.map((sem, idx) => (
                   <div key={idx} className="p-3.5 rounded-xl bg-white/5 border border-white/10 flex flex-col gap-1.5 text-xs">
                     <span className="font-semibold text-neutral-200">{sem.semester}</span>

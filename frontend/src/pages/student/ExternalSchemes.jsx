@@ -14,7 +14,7 @@ import {
 import { Button } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
 import { Badge } from '../../components/ui/Badge';
-import { Skeleton } from '../../components/ui/Skeleton';
+import { LoadingPanel } from '../../components/ui/Spinner';
 
 export const ExternalSchemes = () => {
   const toast = useToast();
@@ -40,7 +40,7 @@ export const ExternalSchemes = () => {
     <div className="max-w-5xl mx-auto py-4 flex flex-col gap-8">
       <div>
         <span className="text-xs font-semibold text-[#FF5722] tracking-wider uppercase">External Financial Aid</span>
-        <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-neutral-100 mt-1">
+        <h1 className="font-sans text-2xl sm:text-4xl font-bold tracking-tight text-neutral-100 mt-1">
           Government & Corporate Scholarship Schemes
         </h1>
         <p className="text-xs text-neutral-400 mt-1">
@@ -49,12 +49,12 @@ export const ExternalSchemes = () => {
       </div>
 
       {loading ? (
-        <div className="space-y-4">
-          <Skeleton className="h-40 w-full rounded-2xl" />
-          <Skeleton className="h-40 w-full rounded-2xl" />
-        </div>
+        <LoadingPanel
+          title="Matching External Scholarship Schemes..."
+          subtitle="Ranking government and private grants against your verified profile."
+        />
       ) : (
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-4 max-h-[600px] section-scroll pr-1.5">
           {schemes.map((scheme) => (
             <Card key={scheme.scheme_id} hover className="flex flex-col sm:flex-row justify-between gap-6">
               <div className="flex flex-col gap-2.5 max-w-2xl">

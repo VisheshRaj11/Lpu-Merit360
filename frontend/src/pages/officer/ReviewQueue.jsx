@@ -17,7 +17,7 @@ import { Button } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
 import { Badge } from '../../components/ui/Badge';
 import { ConfidenceMeter } from '../../components/ui/ConfidenceMeter';
-import { Skeleton } from '../../components/ui/Skeleton';
+import { LoadingPanel } from '../../components/ui/Spinner';
 
 export const ReviewQueue = () => {
   const toast = useToast();
@@ -58,7 +58,7 @@ export const ReviewQueue = () => {
             <span className="text-neutral-500">·</span>
             <Badge variant="review" size="sm">Officer Review Portal</Badge>
           </div>
-          <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-neutral-100 mt-1">
+          <h1 className="font-sans text-2xl sm:text-4xl font-bold tracking-tight text-neutral-100 mt-1">
             Flagged Document Review Queue
           </h1>
           <p className="text-xs text-neutral-400 mt-1">
@@ -107,11 +107,10 @@ export const ReviewQueue = () => {
 
       {/* Document Queue Table / Cards */}
       {loading ? (
-        <div className="space-y-3">
-          <Skeleton className="h-20 w-full rounded-2xl" />
-          <Skeleton className="h-20 w-full rounded-2xl" />
-          <Skeleton className="h-20 w-full rounded-2xl" />
-        </div>
+        <LoadingPanel
+          title="Loading Officer Verification Queue..."
+          subtitle="Fetching flagged applicant uploads and confidence breakdowns."
+        />
       ) : documents.length === 0 ? (
         <Card className="text-center py-16 flex flex-col items-center gap-3">
           <CheckCircle2 className="w-12 h-12 text-emerald-400" />
@@ -121,7 +120,7 @@ export const ReviewQueue = () => {
           </p>
         </Card>
       ) : (
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-3 max-h-[560px] section-scroll pr-1.5">
           {documents.map((doc) => (
             <div
               key={doc.id}
@@ -176,8 +175,13 @@ export const ReviewQueue = () => {
               <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 shrink-0">
                 <ConfidenceMeter value={doc.overall_confidence} size="sm" className="w-44" />
                 <Link to={`/officer/inspect/${doc.id}`}>
-                  <Button variant="primary" size="sm" icon={Eye} className="text-xs">
-                    Inspect & Decide
+                  <Button
+                    variant={doc.status === 'REVIEW' ? 'primary' : 'secondary'}
+                    size="sm"
+                    icon={Eye}
+                    className="text-xs"
+                  >
+                    {doc.status === 'REVIEW' ? 'Inspect & Decide' : 'View Record'}
                   </Button>
                 </Link>
               </div>

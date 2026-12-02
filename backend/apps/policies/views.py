@@ -1,55 +1,65 @@
-import re
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
-from rest_framework.permissions import IsAuthenticated, AllowAny
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.parsers import MultiPartParser, FormParser, JSONParser
 
 from apps.authentication.permissions import IsAdmin
 from database.models import (
     PolicyDocumentRecord,
-    PolicyChunk,
     ChatSessionDocument,
-    AuditLogRecord
+    AuditLogRecord,
 )
-from ai.chatbot_graph import generate_policy_answer
+from ai.chatbot_graph import (
+    generate_policy_answer,
+    chunk_policy_text,
+    ensure_default_policies_and_schemes,
+)
+
 
 class PolicyDocumentManagerView(APIView):
+    parser_classes = [JSONParser, MultiPartParser, FormParser]
+
     def get_permissions(self):
         if self.request.method == 'GET':
             return [IsAuthenticated()]
         return [IsAuthenticated(), IsAdmin()]
 
     def get(self, request):
+        ensure_default_policies_and_schemes()
         docs = PolicyDocumentRecord.objects().order_by('-uploaded_at')
         return Response([d.to_dict() for d in docs])
 
     def post(self, request):
         title = request.data.get('title', '').strip()
-        category = request.data.get('category', 'SCHOLARSHIP')
+        category = request.data.get('category', 'SCHOLARSHIP').strip().upper()
         content_raw = request.data.get('content', '').strip()
+        uploaded_file = request.FILES.get('file')
+
+        if uploaded_file:
+            filename_lower = uploaded_file.name.lower()
+            if not title:
+                title = uploaded_file.name.rsplit('.', 1)[0]
+            if filename_lower.endswith('.pdf'):
+                try:
+                    import pypdf
+                    reader = pypdf.PdfReader(uploaded_file)
+                    content_raw = "\n\n".join((p.extract_text() or '').strip() for p in reader.pages if (p.extract_text() or '').strip())
+                except Exception as e:
+                    return Response({'detail': f'Could not read PDF policy file: {e}'}, status=status.HTTP_400_BAD_REQUEST)
+            else:
+                content_raw = uploaded_file.read().decode('utf-8', errors='ignore').strip()
 
         if not title or not content_raw:
-            return Response({'detail': 'Title and content text are required.'}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({'detail': 'Title and policy content (or uploaded .txt/.md/.pdf file) are required.'}, status=status.HTTP_400_BAD_REQUEST)
 
-        # Chunk content into paragraphs/sections
-        paragraphs = [p.strip() for p in content_raw.split('\n\n') if len(p.strip()) > 30]
-        chunks = []
-
-        for idx, para in enumerate(paragraphs):
-            # Extract possible section header
-            sec_match = re.search(r'^(?:Clause|Section|§|\d+\.)\s*([^\n:]+)', para, re.IGNORECASE)
-            sec_title = f"Section {sec_match.group(1)}" if sec_match else f"Clause {idx + 1}"
-
-            chunks.append(PolicyChunk(
-                chunk_id=f"chunk_{idx + 1}",
-                text=para,
-                section=sec_title,
-                page=(idx // 3) + 1,
-            ))
+        chunks = chunk_policy_text(content_raw)
+        if not chunks:
+            return Response({'detail': 'Policy content is too short to index into semantic chunks.'}, status=status.HTTP_400_BAD_REQUEST)
 
         doc = PolicyDocumentRecord(
             title=title,
-            category=category,
+            category=category if category in ['SCHOLARSHIP', 'ADMISSION', 'EXAM_POLICY', 'SPORTS_POLICY'] else 'SCHOLARSHIP',
             content_raw=content_raw,
             chunks=chunks,
         )
@@ -66,9 +76,10 @@ class PolicyDocumentManagerView(APIView):
         ).save()
 
         return Response({
-            'message': f"Policy document '{title}' indexed with {len(chunks)} chunks.",
+            'message': f"Policy document '{title}' indexed with {len(chunks)} vector-embedded chunks.",
             'document': doc.to_dict(),
         }, status=status.HTTP_201_CREATED)
+
 
 class ChatbotAssistantView(APIView):
     permission_classes = [IsAuthenticated]
@@ -83,9 +94,8 @@ class ChatbotAssistantView(APIView):
         if language not in ['en', 'hi', 'pa']:
             language = 'en'
 
-        result = generate_policy_answer(message, language=language)
+        result = generate_policy_answer(message, language=language, user=request.user)
 
-        # Record in chat session history
         session = ChatSessionDocument.objects(user_id=request.user.id).order_by('-created_at').first()
         if not session:
             session = ChatSessionDocument(user_id=request.user.id, language=language, messages=[])
@@ -106,6 +116,7 @@ class ChatbotAssistantView(APIView):
             'citations': result['citations'],
             'language': result['language'],
         })
+
 
 class ChatHistoryView(APIView):
     permission_classes = [IsAuthenticated]

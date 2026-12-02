@@ -15,7 +15,6 @@ import { ApplicationForm } from './pages/student/ApplicationForm';
 import { DocumentUpload } from './pages/student/DocumentUpload';
 import { ScholarshipResult } from './pages/student/ScholarshipResult';
 import { Simulator } from './pages/student/Simulator';
-import { ExternalSchemes } from './pages/student/ExternalSchemes';
 import { ChatbotPanel } from './pages/student/ChatbotPanel';
 
 // Officer pages
@@ -101,14 +100,6 @@ export default function App() {
                 element={
                   <ProtectedRoute allowedRoles={['STUDENT', 'OFFICER', 'ADMIN']}>
                     <Simulator />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/student/schemes"
-                element={
-                  <ProtectedRoute allowedRoles={['STUDENT']}>
-                    <ExternalSchemes />
                   </ProtectedRoute>
                 }
               />

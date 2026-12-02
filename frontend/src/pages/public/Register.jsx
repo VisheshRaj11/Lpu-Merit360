@@ -107,7 +107,7 @@ export const Register = () => {
         <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-[#FF5722]/15 text-[#FF5722] mb-3">
           <ShieldCheck className="w-6 h-6" />
         </div>
-        <h2 className="font-serif text-2xl sm:text-3xl font-semibold text-neutral-100">
+        <h2 className="font-sans text-2xl sm:text-3xl font-bold tracking-tight text-neutral-100">
           Create an Account
         </h2>
         <p className="text-xs text-neutral-400 mt-1">

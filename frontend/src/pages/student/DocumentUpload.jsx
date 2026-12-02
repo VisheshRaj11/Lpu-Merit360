@@ -4,20 +4,18 @@ import { api } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import {
   Upload,
-  FileCheck2,
-  FileText,
-  AlertTriangle,
-  CheckCircle2,
-  XCircle,
-  Clock,
-  Sparkles,
   Shield,
-  ArrowRight
+  ArrowRight,
+  Loader2,
+  Eye,
+  FileText
 } from 'lucide-react';
 import { Button } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
 import { Badge } from '../../components/ui/Badge';
 import { ConfidenceMeter } from '../../components/ui/ConfidenceMeter';
+import { PipelineProcessingCard } from '../../components/ui/Spinner';
+import { DocumentFileViewer, ExtractedInfoGrid } from '../../components/common/DocumentPreview';
 
 export const DocumentUpload = () => {
   const [searchParams] = useSearchParams();
@@ -27,16 +25,40 @@ export const DocumentUpload = () => {
 
   const [documentType, setDocumentType] = useState(preselect || '12TH_MARKSHEET');
   const [file, setFile] = useState(null);
+  const [localPreviewUrl, setLocalPreviewUrl] = useState(null);
   const [fileHash, setFileHash] = useState('');
   const [uploading, setUploading] = useState(false);
+  const [pipelineStep, setPipelineStep] = useState(0);
   const [lastUploadedDoc, setLastUploadedDoc] = useState(null);
   const [dragOver, setDragOver] = useState(false);
+  const [showUploadedFile, setShowUploadedFile] = useState(false);
 
   useEffect(() => {
     if (preselect) setDocumentType(preselect);
   }, [preselect]);
 
-  // Client-side SHA-256 computation
+  useEffect(() => {
+    return () => {
+      if (localPreviewUrl) URL.revokeObjectURL(localPreviewUrl);
+    };
+  }, [localPreviewUrl]);
+
+  // Animate multi-agent pipeline step progress while upload + LangGraph run
+  useEffect(() => {
+    if (!uploading) {
+      setPipelineStep(0);
+      return;
+    }
+    setPipelineStep(0);
+    const timers = [
+      setTimeout(() => setPipelineStep(1), 700),
+      setTimeout(() => setPipelineStep(2), 1800),
+      setTimeout(() => setPipelineStep(3), 3800),
+      setTimeout(() => setPipelineStep(4), 6000),
+    ];
+    return () => timers.forEach(clearTimeout);
+  }, [uploading]);
+
   const computeHash = async (fileObj) => {
     const buffer = await fileObj.arrayBuffer();
     const digest = await crypto.subtle.digest('SHA-256', buffer);
@@ -45,22 +67,30 @@ export const DocumentUpload = () => {
     setFileHash(hashHex);
   };
 
+  const selectFile = (selected) => {
+    if (!selected) return;
+    if (localPreviewUrl) URL.revokeObjectURL(localPreviewUrl);
+    setFile(selected);
+    setLastUploadedDoc(null);
+    setShowUploadedFile(false);
+    computeHash(selected);
+    if (selected.type?.startsWith('image/')) {
+      setLocalPreviewUrl(URL.createObjectURL(selected));
+    } else {
+      setLocalPreviewUrl(null);
+    }
+  };
+
   const handleFileChange = (e) => {
     const selected = e.target.files?.[0];
-    if (selected) {
-      setFile(selected);
-      computeHash(selected);
-    }
+    selectFile(selected);
   };
 
   const handleDrop = (e) => {
     e.preventDefault();
     setDragOver(false);
     const dropped = e.dataTransfer.files?.[0];
-    if (dropped) {
-      setFile(dropped);
-      computeHash(dropped);
-    }
+    selectFile(dropped);
   };
 
   const handleUpload = async (e) => {
@@ -71,6 +101,7 @@ export const DocumentUpload = () => {
     }
 
     setUploading(true);
+    setLastUploadedDoc(null);
     const formData = new FormData();
     formData.append('file', file);
     formData.append('document_type', documentType);
@@ -82,13 +113,22 @@ export const DocumentUpload = () => {
 
       setLastUploadedDoc(res.data);
       if (res.data.status === 'VERIFIED') {
-        toast.success('Document Auto-Verified', `LangGraph verified ${res.data.document_type_display} with ${res.data.overall_confidence}% confidence.`);
+        toast.success(
+          'Document Auto-Verified',
+          `LangGraph verified ${res.data.document_type_display} with ${res.data.overall_confidence}% confidence.`
+        );
       } else if (res.data.status === 'REVIEW') {
-        toast.warning('Sent to Officer Queue', 'A minor discrepancy was detected. A verification officer will review shortly.');
+        toast.warning(
+          'Sent to Officer Queue',
+          `Scored ${res.data.overall_confidence}%. A verification officer will inspect highlighted signals.`
+        );
       } else if (res.data.status === 'REJECTED') {
-        toast.error('Document Rejected', res.data.rejection_reason || 'Verification criteria not met.');
+        toast.error(
+          'Document Rejected',
+          res.data.rejection_reason || 'Verification criteria not met.'
+        );
       } else {
-        toast.info('Processing Started', 'Document verification pipeline initiated.');
+        toast.info('Processing Complete', 'Document verification pipeline finished.');
       }
     } catch (err) {
       console.error(err);
@@ -99,20 +139,22 @@ export const DocumentUpload = () => {
   };
 
   return (
-    <div className="max-w-4xl mx-auto py-4 flex flex-col gap-8">
+    <div className="max-w-5xl mx-auto py-4 flex flex-col gap-6 sm:gap-8">
       <div>
-        <span className="text-xs font-semibold text-[#FF5722] tracking-wider uppercase">Document Upload Center</span>
-        <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-neutral-100 mt-1">
+        <span className="text-xs font-semibold text-[#FF5722] tracking-wider uppercase">
+          Document Upload Center
+        </span>
+        <h1 className="font-sans text-2xl sm:text-4xl font-bold tracking-tight text-neutral-100 mt-1">
           Admission Document Verification
         </h1>
         <p className="text-xs text-neutral-400 mt-1">
-          Upload official marksheets and certificates for LangGraph automated parsing and DigiLocker validation.
+          Upload official marksheets, IDs, or certificates for LangGraph multimodal parsing and multi-signal verification.
         </p>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">
         {/* Left Upload Form */}
-        <div className="lg:col-span-7 flex flex-col gap-6">
+        <div className="lg:col-span-6 flex flex-col gap-5">
           <Card className="flex flex-col gap-5">
             <div>
               <label className="block text-xs font-semibold text-neutral-300 uppercase tracking-wide mb-2">
@@ -120,8 +162,9 @@ export const DocumentUpload = () => {
               </label>
               <select
                 value={documentType}
+                disabled={uploading}
                 onChange={(e) => setDocumentType(e.target.value)}
-                className="w-full bg-[#181A22] border border-white/10 rounded-xl px-4 py-2.5 text-sm text-neutral-100 focus:outline-none focus:border-[#FF5722]"
+                className="w-full bg-[#181A22] border border-white/10 rounded-xl px-4 py-2.5 text-sm text-neutral-100 focus:outline-none focus:border-[#FF5722] disabled:opacity-60"
               >
                 <option value="10TH_MARKSHEET">Class 10th Marksheet (Secondary)</option>
                 <option value="12TH_MARKSHEET">Class 12th Marksheet (Senior Secondary)</option>
@@ -139,25 +182,47 @@ export const DocumentUpload = () => {
                 2. Select or Drag File (PDF, PNG, JPG up to 15MB)
               </label>
               <div
-                onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  if (!uploading) setDragOver(true);
+                }}
                 onDragLeave={() => setDragOver(false)}
-                onDrop={handleDrop}
-                className={`border-2 border-dashed rounded-2xl p-8 flex flex-col items-center justify-center gap-3 transition-colors text-center cursor-pointer ${
+                onDrop={(e) => {
+                  if (!uploading) handleDrop(e);
+                }}
+                className={`border-2 border-dashed rounded-2xl p-6 sm:p-8 flex flex-col items-center justify-center gap-3 transition-colors text-center ${
+                  uploading ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer'
+                } ${
                   dragOver
                     ? 'border-[#FF5722] bg-[#FF5722]/5'
                     : 'border-white/15 hover:border-white/30 bg-[#14161E]'
                 }`}
-                onClick={() => document.getElementById('file-input').click()}
+                onClick={() => !uploading && document.getElementById('file-input').click()}
               >
-                <div className="w-12 h-12 rounded-full bg-white/5 flex items-center justify-center text-neutral-300">
-                  <Upload className="w-6 h-6 text-[#FF5722]" />
-                </div>
+                {localPreviewUrl ? (
+                  <img
+                    src={localPreviewUrl}
+                    alt="Selected document preview"
+                    className="max-h-40 rounded-lg border border-white/15 object-contain shadow-md"
+                  />
+                ) : (
+                  <div className="w-12 h-12 rounded-full bg-white/5 flex items-center justify-center text-neutral-300">
+                    {file ? (
+                      <FileText className="w-6 h-6 text-[#FF5722]" />
+                    ) : (
+                      <Upload className="w-6 h-6 text-[#FF5722]" />
+                    )}
+                  </div>
+                )}
+
                 <div>
-                  <p className="text-sm font-medium text-neutral-200">
+                  <p className="text-sm font-medium text-neutral-200 break-all">
                     {file ? file.name : 'Click to browse or drag file here'}
                   </p>
                   <p className="text-xs text-neutral-500 mt-0.5">
-                    {file ? `${(file.size / (1024 * 1024)).toFixed(2)} MB` : 'Supported: PDF, JPG, PNG'}
+                    {file
+                      ? `${(file.size / (1024 * 1024)).toFixed(2)} MB · ${file.type || 'Document'}`
+                      : 'Supported: PDF, JPG, PNG'}
                   </p>
                 </div>
                 <input
@@ -187,27 +252,41 @@ export const DocumentUpload = () => {
               loading={uploading}
               onClick={handleUpload}
               icon={Upload}
-              className="w-full mt-2"
+              className="w-full mt-1"
             >
-              Start Automated Verification
+              {uploading ? 'Verifying Document via Multi-Agent Pipeline...' : 'Start Automated Verification'}
             </Button>
+
+            {uploading && (
+              <div className="p-3 rounded-xl bg-[#FF5722]/10 border border-[#FF5722]/30 flex items-center gap-2.5 text-xs text-neutral-200">
+                <Loader2 className="w-4 h-4 text-[#FF5722] animate-spin shrink-0" />
+                <span>Running quality check, AI multimodal extraction, cross-validation & scoring...</span>
+              </div>
+            )}
           </Card>
 
           {/* Privacy & Masking Notice */}
           <div className="p-4 rounded-xl bg-white/5 border border-white/10 flex items-start gap-3 text-xs text-neutral-400">
             <Shield className="w-4 h-4 text-[#FF5722] shrink-0 mt-0.5" />
             <p>
-              Privacy Notice: Sensitive government numbers (e.g. Aadhaar) are masked in compliance with data privacy regulations. Only the last 4 digits are retained in verification reports.
+              Privacy Notice: Sensitive government numbers (e.g. Aadhaar) are automatically masked in compliance with data privacy regulations. Only the last 4 digits are retained.
             </p>
           </div>
         </div>
 
-        {/* Right Verification Feedback & Rules */}
-        <div className="lg:col-span-5 flex flex-col gap-6">
-          {lastUploadedDoc ? (
-            <Card className="flex flex-col gap-4 border-[#FF5722]/30">
+        {/* Right Verification Feedback & Extracted Document Details */}
+        <div className="lg:col-span-6 flex flex-col gap-6">
+          {uploading ? (
+            <PipelineProcessingCard activeStep={pipelineStep} fileName={file?.name} />
+          ) : lastUploadedDoc ? (
+            <Card className="flex flex-col gap-4 border-[#FF5722]/30 max-h-[640px] section-scroll pr-1.5">
               <div className="flex items-center justify-between border-b border-white/10 pb-3">
-                <span className="text-xs font-semibold uppercase text-neutral-300">Pipeline Result</span>
+                <div>
+                  <span className="text-xs font-semibold uppercase text-neutral-300 block">
+                    Verification Pipeline Result
+                  </span>
+                  <span className="text-[11px] text-neutral-400">{lastUploadedDoc.file_name}</span>
+                </div>
                 <Badge
                   variant={
                     lastUploadedDoc.status === 'VERIFIED'
@@ -225,9 +304,22 @@ export const DocumentUpload = () => {
 
               <ConfidenceMeter value={lastUploadedDoc.overall_confidence} />
 
+              {lastUploadedDoc.flags && lastUploadedDoc.flags.length > 0 && (
+                <div className="flex flex-wrap gap-1.5">
+                  {lastUploadedDoc.flags.map((flag, i) => (
+                    <span
+                      key={i}
+                      className="px-2 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-[10px] font-semibold text-amber-300"
+                    >
+                      {flag}
+                    </span>
+                  ))}
+                </div>
+              )}
+
               {lastUploadedDoc.ai_summary && (
                 <div className="p-3 bg-white/5 rounded-xl text-xs text-neutral-300 leading-relaxed border border-white/5">
-                  <span className="font-semibold text-neutral-200 block mb-1">AI Pipeline Analysis:</span>
+                  <span className="font-semibold text-neutral-200 block mb-1">AI Pipeline Summary:</span>
                   {lastUploadedDoc.ai_summary}
                 </div>
               )}
@@ -239,29 +331,28 @@ export const DocumentUpload = () => {
                 </div>
               )}
 
-              {lastUploadedDoc.extracted_fields && Object.keys(lastUploadedDoc.extracted_fields).length > 0 && (
-                <div className="space-y-1.5 pt-2 border-t border-white/10 text-xs text-neutral-300">
-                  <span className="font-semibold text-neutral-200 block">Extracted Fields:</span>
-                  {lastUploadedDoc.extracted_fields.candidate_name && (
-                    <div className="flex justify-between">
-                      <span className="text-neutral-500">Name:</span>
-                      <span className="font-medium text-neutral-200">{lastUploadedDoc.extracted_fields.candidate_name}</span>
-                    </div>
-                  )}
-                  {lastUploadedDoc.extracted_fields.roll_number && (
-                    <div className="flex justify-between">
-                      <span className="text-neutral-500">Roll No:</span>
-                      <span className="font-mono text-neutral-200">{lastUploadedDoc.extracted_fields.roll_number}</span>
-                    </div>
-                  )}
-                  {lastUploadedDoc.extracted_fields.calculated_percentage && (
-                    <div className="flex justify-between">
-                      <span className="text-neutral-500">Percentage:</span>
-                      <span className="font-bold text-emerald-400">{lastUploadedDoc.extracted_fields.calculated_percentage}%</span>
-                    </div>
-                  )}
-                </div>
+              {/* Toggle original uploaded preview */}
+              <div className="flex items-center justify-between">
+                <button
+                  type="button"
+                  onClick={() => setShowUploadedFile(!showUploadedFile)}
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#FF5722] hover:underline"
+                >
+                  <Eye className="w-3.5 h-3.5" />
+                  <span>{showUploadedFile ? 'Hide Uploaded File Preview' : 'Preview Uploaded File'}</span>
+                </button>
+              </div>
+
+              {showUploadedFile && (
+                <DocumentFileViewer
+                  docId={lastUploadedDoc.id}
+                  fileName={lastUploadedDoc.file_name}
+                  mimeType={lastUploadedDoc.mime_type}
+                />
               )}
+
+              {/* Full Document-Specific Extracted Information */}
+              <ExtractedInfoGrid doc={lastUploadedDoc} />
 
               <Button
                 variant="secondary"
@@ -269,9 +360,9 @@ export const DocumentUpload = () => {
                 onClick={() => navigate('/student/dashboard')}
                 icon={ArrowRight}
                 iconPosition="right"
-                className="mt-2 text-xs"
+                className="mt-1 text-xs"
               >
-                Return to Dashboard
+                Return to Verification Hub
               </Button>
             </Card>
           ) : (
@@ -279,20 +370,36 @@ export const DocumentUpload = () => {
               <h3 className="text-sm font-semibold text-neutral-200">How Automated Verification Works</h3>
               <div className="space-y-3 text-neutral-400">
                 <div className="flex items-start gap-2.5">
-                  <span className="w-5 h-5 rounded-full bg-white/10 text-white flex items-center justify-center font-bold text-[10px] shrink-0">1</span>
-                  <p><strong className="text-neutral-200">Optical OCR & Deskew:</strong> Cleans noise, straightens rotation, and extracts text lines.</p>
+                  <span className="w-5 h-5 rounded-full bg-white/10 text-white flex items-center justify-center font-bold text-[10px] shrink-0">
+                    1
+                  </span>
+                  <p>
+                    <strong className="text-neutral-200">Quality & Blur Inspection:</strong> Measures sharpness variance, contrast, and resolution before reading.
+                  </p>
                 </div>
                 <div className="flex items-start gap-2.5">
-                  <span className="w-5 h-5 rounded-full bg-white/10 text-white flex items-center justify-center font-bold text-[10px] shrink-0">2</span>
-                  <p><strong className="text-neutral-200">Cross-Validation:</strong> Compares extracted name, roll number, and marks with registered application data.</p>
+                  <span className="w-5 h-5 rounded-full bg-white/10 text-white flex items-center justify-center font-bold text-[10px] shrink-0">
+                    2
+                  </span>
+                  <p>
+                    <strong className="text-neutral-200">Multimodal Extraction & Classification:</strong> Extracts real candidate details and verifies the uploaded file matches the selected category.
+                  </p>
                 </div>
                 <div className="flex items-start gap-2.5">
-                  <span className="w-5 h-5 rounded-full bg-white/10 text-white flex items-center justify-center font-bold text-[10px] shrink-0">3</span>
-                  <p><strong className="text-neutral-200">DigiLocker Lookup:</strong> Cross-checks digital PKI certificate signatures for authenticity.</p>
+                  <span className="w-5 h-5 rounded-full bg-white/10 text-white flex items-center justify-center font-bold text-[10px] shrink-0">
+                    3
+                  </span>
+                  <p>
+                    <strong className="text-neutral-200">Cross-Validation & Biometrics:</strong> Compares extracted values against your application form and runs duplicate & face detection.
+                  </p>
                 </div>
                 <div className="flex items-start gap-2.5">
-                  <span className="w-5 h-5 rounded-full bg-white/10 text-white flex items-center justify-center font-bold text-[10px] shrink-0">4</span>
-                  <p><strong className="text-neutral-200">Human Officer Safeguard:</strong> Any score between 50% and 84% is decided by a human officer before irreversible decisions.</p>
+                  <span className="w-5 h-5 rounded-full bg-white/10 text-white flex items-center justify-center font-bold text-[10px] shrink-0">
+                    4
+                  </span>
+                  <p>
+                    <strong className="text-neutral-200">Multi-Signal Confidence Routing:</strong> Computes a transparent 5-signal score (HIGH auto-verified, MEDIUM routed to officer, LOW rejected).
+                  </p>
                 </div>
               </div>
             </div>

@@ -35,7 +35,7 @@ export default {
         }
       },
       fontFamily: {
-        serif: ['"Playfair Display"', 'Georgia', 'serif'],
+        serif: ['"Poppins"', 'system-ui', '-apple-system', 'sans-serif'],
         sans: ['"Poppins"', 'system-ui', '-apple-system', 'sans-serif'],
       },
       boxShadow: {

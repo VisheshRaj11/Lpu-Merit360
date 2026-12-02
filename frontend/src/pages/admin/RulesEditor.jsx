@@ -15,7 +15,7 @@ import {
 import { Button } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
 import { Badge } from '../../components/ui/Badge';
-import { Skeleton } from '../../components/ui/Skeleton';
+import { LoadingPanel } from '../../components/ui/Spinner';
 
 export const RulesEditor = () => {
   const toast = useToast();
@@ -87,7 +87,7 @@ export const RulesEditor = () => {
             <span className="text-neutral-500">·</span>
             <Badge variant="verified" size="sm">Active Policy v{activeRule?.version || 1}</Badge>
           </div>
-          <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-neutral-100 mt-1">
+          <h1 className="font-sans text-2xl sm:text-4xl font-bold tracking-tight text-neutral-100 mt-1">
             Scholarship Rule & Slab Editor
           </h1>
           <p className="text-xs text-neutral-400 mt-1">
@@ -108,10 +108,10 @@ export const RulesEditor = () => {
       </div>
 
       {loading ? (
-        <div className="space-y-4">
-          <Skeleton className="h-40 rounded-2xl" />
-          <Skeleton className="h-64 rounded-2xl" />
-        </div>
+        <LoadingPanel
+          title="Loading Scholarship Policy Rules..."
+          subtitle="Fetching active versioned rule thresholds from MongoDB."
+        />
       ) : (
         <form onSubmit={handleSave} className="flex flex-col gap-6">
           {/* Global Institutional Caps & Policy Details */}
@@ -163,7 +163,7 @@ export const RulesEditor = () => {
               </div>
             </div>
 
-            <div className="space-y-3">
+            <div className="space-y-3 max-h-[340px] section-scroll pr-1.5">
               {activeRule?.entrance_slabs?.map((slab, idx) => (
                 <div key={idx} className="grid grid-cols-1 sm:grid-cols-12 gap-3 p-3 bg-white/5 rounded-xl border border-white/5 items-center text-xs">
                   <div className="sm:col-span-5">
@@ -216,7 +216,7 @@ export const RulesEditor = () => {
               <History className="w-4 h-4 text-neutral-400" />
               <span>Policy Version History</span>
             </div>
-            <div className="space-y-1.5 text-xs text-neutral-400">
+            <div className="space-y-1.5 text-xs text-neutral-400 max-h-[200px] section-scroll pr-1">
               {allRules.map((r) => (
                 <div key={r.id} className="flex justify-between items-center py-1.5 border-b border-white/5">
                   <div className="flex items-center gap-2">

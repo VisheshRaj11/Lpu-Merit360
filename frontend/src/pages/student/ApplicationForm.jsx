@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { Button } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
+import { LoadingPanel } from '../../components/ui/Spinner';
 
 export const ApplicationForm = () => {
   const toast = useToast();
@@ -109,7 +110,7 @@ export const ApplicationForm = () => {
     <div className="max-w-4xl mx-auto py-4 flex flex-col gap-8">
       <div>
         <span className="text-xs font-semibold text-[#FF5722] tracking-wider uppercase">Application Form</span>
-        <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-neutral-100 mt-1">
+        <h1 className="font-sans text-2xl sm:text-4xl font-bold tracking-tight text-neutral-100 mt-1">
           Admission & Scholarship Profile
         </h1>
         <p className="text-xs text-neutral-400 mt-1">
@@ -117,6 +118,12 @@ export const ApplicationForm = () => {
         </p>
       </div>
 
+      {loading ? (
+        <LoadingPanel
+          title="Loading Application & Profile Details..."
+          subtitle="Fetching your academic records, entrance scores, and socio-economic parameters."
+        />
+      ) : (
       <form onSubmit={handleSubmit} className="flex flex-col gap-6">
         {/* Academic & Entrance Details */}
         <Card className="flex flex-col gap-5">
@@ -311,10 +318,11 @@ export const ApplicationForm = () => {
             icon={Save}
             className="w-full sm:w-auto"
           >
-            Save & Recalculate Scholarship
+            {saving ? 'Saving & Recalculating...' : 'Save & Recalculate Scholarship'}
           </Button>
         </div>
       </form>
+      )}
     </div>
   );
 };

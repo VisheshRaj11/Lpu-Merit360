@@ -354,60 +354,8 @@ def seed():
 
     print("Seeding Official Policy Documents for RAG Chatbot...")
     PolicyDocumentRecord.objects().delete()
-    policy_doc = PolicyDocumentRecord(
-        title='LPU Admission & Scholarship Guidelines 2026',
-        category='SCHOLARSHIP',
-        version='2026-v1',
-        content_raw="""Lovely Professional University Admission and Scholarship Policy 2026.
-
-Clause 1.1: General Eligibility for LPUNEST Scholarship
-Scholarship at Lovely Professional University is awarded strictly based on transparent criteria. The primary entry entrance exam LPUNEST determines the core scholarship slab. Slab 1 requires an entrance score of 90 or higher and offers a 50% tuition fee waiver. Slab 2 requires scores between 80 and 89.9 and grants a 40% waiver. Slab 3 requires scores between 70 and 79.9 and provides a 30% waiver. Slab 4 requires scores between 60 and 69.9 and provides a 20% waiver.
-
-Clause 2.1: Multi-Factor Merit Additions
-In addition to the entrance test, candidates with exceptional academic performance in Class 12th board examinations qualify for supplementary merit bonuses: 95% or higher grants an additional 15% waiver; 90% to 94.9% grants 10%; and 80% to 89.9% grants 5%. Under no circumstances may institutional cumulative waivers exceed the 60% maximum cap.
-
-Clause 3.1: Sports, Cultural, and Extracurricular Quotas
-Candidates who have represented at the International level are entitled to an additional 25% waiver upon verification of federational certificates. National level medalists or participants qualify for a 15% waiver. State level participants receive a 10% waiver, and District level winners receive 5%. All sports certificates must be authenticated against recognized national sports associations.
-
-Clause 4.1: Semester Retention and Renewal Criteria
-To retain scholarship across subsequent semesters (Semesters 2 through 8), students must maintain a minimum Cumulative Grade Point Average (CGPA) of 7.5 for Slab 3, 8.0 for Slab 2, and 8.5 for Slab 1. Additionally, the student must maintain at least 75% class attendance and have no disciplinary reprimands or uncleared backlogs in the preceding academic session.
-
-Clause 5.1: Document Verification and DigiLocker Standards
-All applicants must submit authentic educational credentials. Verification is automated via DigiLocker PKI hash verification. If a document exhibits discrepancies in candidate name, date of birth, or arithmetic inconsistencies, it is automatically routed to an Admissions Verification Officer for human review. Unclear or blurry scans are rejected and must be re-uploaded within 14 business days.
-""",
-        chunks=[
-            PolicyChunk(
-                chunk_id='chunk_1',
-                section='Clause 1.1: General Eligibility for LPUNEST Scholarship',
-                text='Scholarship at Lovely Professional University is awarded strictly based on transparent criteria. The primary entry entrance exam LPUNEST determines the core scholarship slab. Slab 1 requires an entrance score of 90 or higher and offers a 50% tuition fee waiver. Slab 2 requires scores between 80 and 89.9 and grants a 40% waiver. Slab 3 requires scores between 70 and 79.9 and provides a 30% waiver. Slab 4 requires scores between 60 and 69.9 and provides a 20% waiver.',
-                page=1,
-            ),
-            PolicyChunk(
-                chunk_id='chunk_2',
-                section='Clause 2.1: Multi-Factor Merit Additions',
-                text='In addition to the entrance test, candidates with exceptional academic performance in Class 12th board examinations qualify for supplementary merit bonuses: 95% or higher grants an additional 15% waiver; 90% to 94.9% grants 10%; and 80% to 89.9% grants 5%. Under no circumstances may institutional cumulative waivers exceed the 60% maximum cap.',
-                page=2,
-            ),
-            PolicyChunk(
-                chunk_id='chunk_3',
-                section='Clause 3.1: Sports and Extracurricular Quotas',
-                text='Candidates who have represented at the International level are entitled to an additional 25% waiver upon verification of federational certificates. National level medalists or participants qualify for a 15% waiver. State level participants receive a 10% waiver, and District level winners receive 5%. All sports certificates must be authenticated against recognized national sports associations.',
-                page=3,
-            ),
-            PolicyChunk(
-                chunk_id='chunk_4',
-                section='Clause 4.1: Semester Retention and Renewal Criteria',
-                text='To retain scholarship across subsequent semesters (Semesters 2 through 8), students must maintain a minimum Cumulative Grade Point Average (CGPA) of 7.5 for Slab 3, 8.0 for Slab 2, and 8.5 for Slab 1. Additionally, the student must maintain at least 75% class attendance and have no disciplinary reprimands or uncleared backlogs in the preceding academic session.',
-                page=4,
-            ),
-            PolicyChunk(
-                chunk_id='chunk_5',
-                section='Clause 5.1: Document Verification and DigiLocker Standards',
-                text='All applicants must submit authentic educational credentials. Verification is automated via DigiLocker PKI hash verification. If a document exhibits discrepancies in candidate name, date of birth, or arithmetic inconsistencies, it is automatically routed to an Admissions Verification Officer for human review. Unclear or blurry scans are rejected and must be re-uploaded within 14 business days.',
-                page=5,
-            ),
-        ]
-    ).save()
+    from ai.chatbot_graph import ensure_default_policies_and_schemes
+    ensure_default_policies_and_schemes()
 
     print("Writing initial audit logs...")
     AuditLogRecord(

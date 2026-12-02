@@ -124,7 +124,7 @@ os.makedirs(MEDIA_ROOT, exist_ok=True)
 
 # Google Gemini API Settings
 GEMINI_API_KEY = os.environ.get('GEMINI_API_KEY', '')
-GEMINI_FAST_MODEL = os.environ.get('GEMINI_FAST_MODEL', 'gemini-1.5-flash')
-GEMINI_REASONING_MODEL = os.environ.get('GEMINI_REASONING_MODEL', 'gemini-1.5-pro')
+GEMINI_FAST_MODEL = os.environ.get('GEMINI_FAST_MODEL', 'gemini-2.5-flash')
+GEMINI_REASONING_MODEL = os.environ.get('GEMINI_REASONING_MODEL', 'gemini-2.5-flash')
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
