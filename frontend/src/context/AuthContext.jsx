@@ -27,7 +27,7 @@ const resolveApiBaseUrl = () => {
   }
 
   // 4. Production cloud backend on Render (default)
-  return 'https://lpu-merit360-backend.onrender.com/api/v1';
+  return 'https://lpu-merit360.onrender.com/api/v1';
 };
 
 export const API_BASE_URL = resolveApiBaseUrl();
