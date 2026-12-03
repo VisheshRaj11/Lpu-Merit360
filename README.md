@@ -1,5 +1,7 @@
 # LPU Merit360: Intelligent Verification & Multi-Factor Scholarship Engine
 
+![LPU Merit360 Platform Preview](docs/merit360-preview.jpg)
+
 **LPU Merit360** is an enterprise-grade admission verification and transparent scholarship recommendation platform built for Lovely Professional University.
 
 ---
@@ -18,7 +20,8 @@
 - **Database:** MongoDB via **MongoEngine / PyMongo**. Includes an automatic high-fidelity in-memory/mock fallback store so the application runs 100% out of the box in standalone developer mode.
 - **Background Task Queue:** Celery 5.7 with Redis as broker/result backend. Configured with synchronous eager fallback (`CELERY_ALWAYS_EAGER = True`) so tasks run synchronously if a separate worker is not started.
 - **Real-Time Updates:** Lightweight status polling fallback (`/api/v1/documents/status-polling/`) alongside Django Channels ASGI setup.
-- **AI & Automation:** LangGraph with Google Gemini (configurable fast model `gemini-1.5-flash` for extraction and `gemini-1.5-pro` for policy RAG reasoning) + local OCR (PyTesseract, OpenCV deskewing, Pillow).
+- **AI & Automation:** LangGraph with Google Gemini (`gemini-2.5-flash` for multimodal extraction & Policy RAG, `gemini-embedding-001` for vector search) + local OCR (PyTesseract, OpenCV sharpness/deskewing, Pillow).
+- **Cloud Deployment:** Containerized Django API deployed on Render (`https://lpu-merit360.onrender.com`) and React/Vite frontend configured for Vercel (`frontend/vercel.json`).
 
 ---
 
